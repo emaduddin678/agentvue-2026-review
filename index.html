@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>AgentVue 2026 Review – full deck (HTML demo)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#fbfbff; --surface:#eef0ff; --ink:#1b1846; --body:#4b4a6e; --muted:#9a99b8;
+    --accent:#432dd7; --accent-2:#212966; --on-accent:#fff; --track:#e4e4f7; --muted-fill:#c9c8e6;
+    --line:#e4e4f7; --ok-bg:#e7f6ec; --ok-ink:#15803d; --warn-bg:#fff4e5; --warn-ink:#9a5b00;
+    --bad-bg:#fdecee; --bad-ink:#b42318;
+    --grad:linear-gradient(135deg,#432dd7 0%,#212966 100%);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Poppins","Segoe UI",Arial,sans-serif; background:#e9ebf0; color:var(--ink); }
+
+  /* ---------- top bar (review mode) ---------- */
+  .bar { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid #d5d9e2; padding:12px 24px; display:flex; gap:16px; align-items:center; }
+  .bar h1 { font-size:16px; font-weight:700; margin-right:auto; }
+  .bar p { font-size:13px; color:#4b4a6e; }
+  .btn { font:inherit; font-size:14px; font-weight:600; height:44px; padding:0 20px; border-radius:22px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  .btn:hover { background:#3a25c0; }
+  .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .deck { width:960px; margin:32px auto 80px; }
+  .note { font-size:13px; color:#6b4e00; background:#fff4e5; border:1px solid #f3d9a8; border-radius:8px; padding:8px 12px; margin:-8px 0 12px; }
+  .num { font-size:12px; font-weight:600; color:#6b6a8e; margin:0 0 6px 4px; }
+
+  /* ---------- slide ---------- */
+  .slide { position:relative; width:960px; height:540px; background:var(--bg); border-radius:12px; overflow:hidden; box-shadow:0 8px 24px rgba(22,34,58,.12); margin-bottom:28px; padding:40px 56px 44px 64px; display:flex; flex-direction:column; }
+  .slide::before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--accent); }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .kicker { font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  .dots { display:flex; gap:6px; }
+  .dots span { width:8px; height:8px; border-radius:4px; background:var(--track); }
+  .dots span.on { width:22px; background:var(--accent); }
+  h2 { font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.02em; margin-top:6px; }
+  .lead { font-size:15px; color:var(--body); margin-top:6px; line-height:1.5; max-width:720px; }
+  .body { flex:1; margin-top:20px; min-height:0; }
+  .foot { position:absolute; left:64px; right:56px; bottom:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); }
+  .foot span:last-child { display:flex; align-items:center; gap:8px; }
+  .foot img { height:16px; }
+  .src { font-size:11px; color:var(--muted); margin-top:6px; }
+  .src b { color:var(--accent); font-weight:600; }
+
+  /* dark slides (cover, close) */
+  .dark { background:var(--grad); color:#fff; }
+  .dark::before { display:none; }
+  .dark .kicker { color:#a99cff; }
+  .dark h2 { color:#fff; }
+  .dark .lead { color:#d6d3ff; }
+  .deco { position:absolute; right:-150px; top:-150px; width:380px; height:380px; border-radius:50%; border:48px solid #a99cff; opacity:.16; }
+  .deco2 { position:absolute; right:120px; bottom:-140px; width:260px; height:260px; border-radius:50%; background:#a99cff; opacity:.10; }
+
+  /* ---------- building blocks ---------- */
+  .ico { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .badge { width:44px; height:44px; border-radius:12px; background:var(--surface); color:var(--accent); display:flex; align-items:center; justify-content:center; flex:none; }
+  .badge.solid { background:var(--accent); color:#fff; }
+  .card { background:var(--surface); border-radius:16px; padding:18px 20px; }
+  .card.white { background:#fff; border:1px solid var(--line); }
+  .card h3 { font-size:16px; font-weight:700; line-height:1.3; }
+  .card p { font-size:13px; color:var(--body); line-height:1.45; margin-top:4px; }
+  .grid { display:grid; gap:16px; }
+  .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); } .g4 { grid-template-columns:repeat(4,1fr); } .g5 { grid-template-columns:repeat(5,1fr); }
+  .row { display:flex; gap:16px; align-items:center; }
+  .big { font-size:40px; font-weight:800; letter-spacing:-.03em; line-height:1; color:var(--ink); }
+  .big.acc { color:var(--accent); }
+  .cap { font-size:13px; color:var(--body); line-height:1.4; margin-top:8px; }
+  .was { font-size:12px; color:var(--muted); margin-top:6px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding:6px 12px; border-radius:16px; background:var(--surface); color:var(--accent-2); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .card .chip { background:#fff; border:1px solid var(--line); }
+  .s4 .top3 { grid-column:span 2; display:flex; gap:12px; align-items:flex-start; padding:14px 16px; }
+  .s4 .wide { grid-column:span 3; padding:16px 20px; }
+  .s4 .card p { font-size:12.5px; margin-top:4px; }
+  .s4 .wide p { margin-top:10px; }
+  .runs { list-style:none; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .runs li { display:flex; gap:8px; align-items:center; font-size:12.5px; line-height:1.3; color:var(--ink); font-weight:600; background:var(--surface); border-radius:10px; padding:8px 10px; }
+  .flowtab { display:grid; grid-template-columns:150px 1fr 24px 1.25fr; gap:5px 10px; align-items:center; }
+  .flowtab .fh { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--body); }
+  .flowtab .fh.now { color:var(--accent); }
+  .flowtab b { font-size:13px; font-weight:700; }
+  .flowtab .was { font-size:12.5px; color:var(--body); background:var(--track); border-radius:8px; padding:5px 10px; }
+  .flowtab .is { font-size:12.5px; font-weight:600; color:#fff; background:var(--accent); border-radius:8px; padding:5px 10px; }
+  .flowtab i { font-style:normal; color:var(--accent); font-weight:700; text-align:center; }
+  .tl-wrap { flex:1; min-height:0; overflow:auto; border-radius:10px; }
+  .tl td { padding:6px 8px; }
+  .tl th { padding:0 8px 8px; position:sticky; top:0; background:var(--bg); }
+  .tl input, .tl select { width:100%; font:inherit; font-size:13px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; height:34px; padding:0 10px; }
+  .tl input:focus-visible, .tl select:focus-visible, .tl-btn:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .tl select { font-weight:600; cursor:pointer; }
+  .tl select.s-done { background:var(--ok-bg); color:var(--ok-ink); border-color:transparent; }
+  .tl select.s-progress { background:var(--warn-bg); color:var(--warn-ink); border-color:transparent; }
+  .tl select.s-planned { background:var(--surface); color:var(--accent); border-color:transparent; }
+  .tl .del { width:30px; height:30px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:18px; cursor:pointer; }
+  .tl .del:hover { background:var(--bad-bg); color:var(--bad-ink); }
+  .tl-btn { font:inherit; font-size:13px; font-weight:600; height:36px; padding:0 16px; border-radius:18px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  .tl-btn:hover { background:#3a25c0; }
+  .tl-btn.ghost { background:var(--surface); color:var(--accent); }
+  .tl-btn.live { display:inline-flex; align-items:center; height:44px; padding:0 22px; border-radius:22px; font-size:14px; text-decoration:none; white-space:nowrap; flex:none; }
+  .tl-btn.live[aria-disabled="true"] { opacity:.55; cursor:not-allowed; }
+  .tl-btn.ghost:hover { background:var(--track); }
+  .runs.sheets { grid-template-columns:repeat(3,1fr); }
+  .runs.sheets li { justify-content:center; padding:8px 6px; }
+  .runs b { flex:none; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; }
+  .card.white .chip { background:var(--surface); border:0; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:600; }
+  .pill.ok { background:var(--ok-bg); color:var(--ok-ink); } .pill.warn { background:var(--warn-bg); color:var(--warn-ink); }
+  .pill.todo { background:var(--surface); color:var(--body); } .pill.bad { background:var(--bad-bg); color:var(--bad-ink); }
+  .arrow { color:var(--accent); font-size:22px; font-weight:700; text-align:center; }
+  .callout { border-left:4px solid var(--accent); background:var(--surface); border-radius:0 12px 12px 0; padding:12px 16px; font-size:14px; color:var(--body); }
+  .callout b { color:var(--ink); }
+  .amber { border-left-color:#e0a100; background:var(--warn-bg); }
+  .shot { border-radius:10px; border:1px solid var(--line); box-shadow:0 4px 14px rgba(27,24,70,.10); display:block; background:#fff; }
+
+  /* before / now bars */
+  .bar-row + .bar-row { margin-top:18px; }
+  .bar-row .lbl { font-size:14px; font-weight:600; margin-bottom:8px; }
+  .cmp { display:grid; grid-template-columns:52px 1fr 112px; align-items:center; gap:10px; margin-bottom:6px; }
+  .cmp em { font-style:normal; font-size:12px; font-weight:600; color:var(--body); }
+  .cmp em.now, .cmp strong.now { color:var(--accent); }
+  .cmp strong { font-size:14px; font-weight:700; text-align:right; white-space:nowrap; }
+  .track { height:14px; border-radius:7px; background:var(--track); overflow:hidden; }
+  .fill { height:100%; border-radius:7px; background:var(--muted-fill); }
+  .fill.now { background:var(--accent); }
+
+  /* rings */
+  .ring { position:relative; flex:none; }
+  .ring svg { transform:rotate(-90deg); display:block; }
+  .ring .val { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .val b { font-weight:800; letter-spacing:-.03em; line-height:1; }
+  .ring .val span { font-size:12px; font-weight:600; color:var(--body); margin-top:4px; }
+
+  /* numbered list */
+  .list { list-style:none; display:flex; flex-direction:column; gap:12px; }
+  .list li { display:flex; gap:12px; align-items:flex-start; font-size:15px; line-height:1.4; }
+  .list li i { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font-style:normal; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+
+  /* steps (horizontal) */
+  .steps { display:grid; gap:10px; align-items:stretch; }
+  .step { background:var(--surface); border-radius:14px; padding:16px; position:relative; }
+  .step .n { width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .step h3 { font-size:14px; font-weight:700; line-height:1.3; }
+  .step p { font-size:12px; color:var(--body); margin-top:4px; line-height:1.4; }
+  .step.hi { background:var(--accent); color:#fff; }
+  .step.hi .n { background:#fff; color:var(--accent); }
+  .step.hi p { color:#d6d3ff; }
+
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
+  th { text-align:left; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--body); padding:0 14px 10px; border-bottom:2px solid var(--line); }
+  td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  td.blank span { display:inline-block; width:120px; height:28px; border:1.5px dashed var(--muted); border-radius:8px; }
+
+  /* ---------- present mode ---------- */
+  body.presenting { background:#0d0b2a; overflow:hidden; }
+  body.presenting .bar, body.presenting .note, body.presenting .num { display:none; }
+  body.presenting .deck { margin:0; width:auto; }
+  body.presenting .slide { display:none; position:fixed; left:50%; top:50%; margin:0; border-radius:0; box-shadow:none; transform-origin:center; }
+  body.presenting .slide.current { display:flex; }
+  .hint { display:none; position:fixed; bottom:12px; right:16px; font-size:12px; color:#9a99b8; z-index:30; }
+  body.presenting .hint { display:block; }
+</style>
+<meta name="robots" content="noindex,nofollow"><style>.note{display:none!important}</style></head>
+<body>
+
+<div class="bar">
+  <h1>AgentVue 2026 Review · full deck (HTML demo, design D + Poppins)</h1>
+  <p>Review: scroll. Present: button or press P · arrows to move · Esc to leave.</p>
+  <button class="btn" id="present" type="button">Present</button>
+</div>
+<div class="hint">← → to move · Esc to leave</div>
+
+<main class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide dark" data-part="0" style="justify-content:center">
+  <div class="deco"></div><div class="deco2"></div>
+  <img src="images/logo-phonate.png" alt="Phonate" style="position:absolute;top:40px;right:56px;height:52px;background:#fff;border-radius:10px;padding:6px">
+  <div class="kicker">AgentVue · 2026 Review</div>
+  <h2 style="font-size:50px;font-weight:800;max-width:640px;position:relative;margin-top:10px">From manual work to one smart strategic platform</h2>
+  <p class="lead" style="font-size:17px">How AgentVue changed agent reporting, commission and Topsim sales in 2026, and where it takes us next.</p>
+  <div class="row" style="gap:48px;margin-top:40px;font-size:13px;color:#d6d3ff">
+    <div>Prepared for<b style="display:block;color:#fff;font-size:16px;margin-top:4px">The Phonate team</b></div>
+    <div>Prepared by<b style="display:block;color:#fff;font-size:16px;margin-top:4px">Emad Uddin</b></div>
+    <div>Date<b style="display:block;color:#fff;font-size:16px;margin-top:4px">December 2026</b></div>
+  </div>
+  <div class="foot" style="color:#d6d3ff"><span>InTouch Communication Services Ltd t/a Phonate Telecom</span><span>Internal</span></div>
+</section>
+
+<!-- 2 MAIN MESSAGE -->
+<section class="slide" data-part="0" data-kicker="The main message">
+  <h2>Days of manual work now happen on their own</h2>
+  <p class="lead">In 2026 AgentVue grew from a reporting tool into the platform behind agent reporting, commission and payments, and Topsim sales.</p>
+  <div class="body grid g4" style="align-content:start;margin-top:28px">
+    <div class="card"><div class="big acc">≈1,600</div><div class="cap"><b>staff hours a year</b> freed from daily reporting</div><div class="was">estimate, counted low</div></div>
+    <div class="card"><div class="big acc">&lt; 1 h</div><div class="cap"><b>every agent's monthly invoice</b> in one run</div><div class="was">was 7–10 days</div></div>
+    <div class="card"><div class="big acc">25–30 h</div><div class="cap"><b>saved on Topsim agreements</b>, now automatic</div><div class="was">this year</div></div>
+    <div class="card"><div class="big acc">10</div><div class="cap"><b>shops signed</b> in the Retailer Programme</div><div class="was">4 SIMs active, no problems</div></div>
+  </div>
+  <div class="callout" style="margin-bottom:8px"><b>At the end:</b> what the team needs to move fully to AgentVue.</div>
+</section>
+
+<!-- 3 STORY -->
+<section class="slide" data-part="0" data-kicker="Today's story">
+  <h2>Our journey in seven steps</h2>
+  <div class="body grid" style="grid-template-columns:repeat(3,1fr) 1.25fr;grid-template-rows:1fr 1fr;gap:14px;margin-bottom:18px">
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">1</div><div><h3 style="font-size:16px">Where we started</h3><p style="font-size:13px">Excel, WhatsApp and manual checks</p></div></div>
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">2</div><div><h3 style="font-size:16px">How it was built</h3><p style="font-size:13px">In-house, with the team behind it</p></div></div>
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">3</div><div><h3 style="font-size:16px">Agent results</h3><p style="font-size:13px">Reports, payments and daily limits</p></div></div>
+    <div class="step hi" style="grid-column:4;grid-row:1 / span 2;padding:24px 22px;display:flex;flex-direction:column;justify-content:center">
+      <div class="row" style="gap:12px"><div class="n" style="margin:0;width:40px;height:40px;min-width:40px;font-size:17px;flex:none">7</div><h3 style="font-size:19px;line-height:1.25">Team and next steps</h3></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+        <div class="row" style="gap:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:12px 14px"><i data-i="check"></i><b style="font-size:16px">Commit</b></div>
+        <div class="row" style="gap:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:12px 14px"><i data-i="users"></i><b style="font-size:16px">Work together</b></div>
+        <div class="row" style="gap:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:12px 14px"><i data-i="shield"></i><b style="font-size:16px">Stay secure</b></div>
+      </div>
+    </div>
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">4</div><div><h3 style="font-size:16px">Foundation</h3><p style="font-size:13px">Built to last and to change</p></div></div>
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">5</div><div><h3 style="font-size:16px">Topsim</h3><p style="font-size:13px">Now running inside AgentVue</p></div></div>
+    <div class="step row" style="gap:14px;align-items:center"><div class="n" style="margin:0;width:36px;height:36px;font-size:15px;flex:none">6</div><div><h3 style="font-size:16px">Retailers</h3><p style="font-size:13px">Local shops, paid on results</p></div></div>
+  </div>
+</section>
+
+<!-- 4 WHERE WE STARTED -->
+<section class="slide" data-part="1" data-kicker="Where we started">
+  <h2 style="font-size:28px">Agent operations ran on spreadsheets and messages</h2>
+  <div class="body grid s4" style="grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto;align-content:center;gap:12px;margin-bottom:22px">
+    <div class="card white wide"><div class="row" style="gap:12px"><div class="badge"><i data-i="sheet"></i></div><h3>One big Excel file</h3></div>
+      <ol class="runs sheets"><li>O2 &amp; Vodafone</li><li>BT landline</li><li>Multi-user</li><li>Each agent</li><li>…and more</li></ol>
+      <p>On SharePoint: about 1,900 rows on the O2 sheet alone, plus many more complex sheets.</p></div>
+    <div class="card white wide"><div class="row" style="gap:12px"><div class="badge"><i data-i="clock"></i></div><h3>Three runs a day</h3></div>
+      <ol class="runs"><li><b>1</b>Yesterday's final minutes</li><li><b>2</b>Today up to 10 am</li><li><b>3</b>Today up to 5:10 pm</li></ol>
+      <p>Each exported by hand, pasted and matched with formulas. Billing cycle changes and multi-user updates were by hand too.</p></div>
+    <div class="card white top3"><div class="badge"><i data-i="message"></i></div><div><h3>WhatsApp pictures</h3><p>A usage picture sent to every agent's group, every run.</p></div></div>
+    <div class="card white top3"><div class="badge"><i data-i="lock"></i></div><div><h3>Limited access</h3><p>Not everyone had SharePoint, so a few people held the information.</p></div></div>
+    <div class="card white top3"><div class="badge"><i data-i="alert"></i></div><div><h3>Common mistakes</h3><p>Wrong minutes, paste errors, a shared file changed by mistake.</p></div></div>
+  </div>
+</section>
+
+<!-- 5 CYCLE -->
+<section class="slide" data-part="1" data-kicker="Where we started">
+  <h2>The same work, again and again</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center;gap:16px;margin-bottom:12px">
+    <div class="steps" style="grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:center">
+      <div class="step"><h3 style="font-size:13px;color:var(--accent)">EVERY WORKING DAY</h3><div class="big" style="font-size:34px;margin-top:6px">3 runs</div><p style="font-size:13px">more than 700 report runs a year</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><h3 style="font-size:13px;color:var(--accent)">EVERY MONTH</h3><div class="big" style="font-size:34px;margin-top:6px">7–10 days</div><p style="font-size:13px">of agent invoices, plus 1 day of BT owner payments</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><h3 style="font-size:13px;color:var(--accent)">YEAR AFTER YEAR</h3><div class="big" style="font-size:34px;margin-top:6px">↻ repeat</div><p style="font-size:13px">the same manual work, the same risk of mistakes</p></div>
+    </div>
+    <div class="callout amber" style="font-size:16px"><b>In short:</b> about <b>125 agents</b> and more than <b>3,700 SIMs</b> were managed by hand, by our team, every single day.</div>
+    <div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">The human cost: doing the same task again and again is hard for anyone</div>
+      <div class="grid g4" style="gap:12px">
+        <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge" style="width:36px;height:36px;background:#fff"><i data-i="refresh"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">Boring, repeated work</p></div>
+        <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge" style="width:36px;height:36px;background:#fff"><i data-i="frown"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">Work stops being enjoyable</p></div>
+        <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge" style="width:36px;height:36px;background:#fff"><i data-i="down"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">The work feels less important</p></div>
+        <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge" style="width:36px;height:36px;background:#fff"><i data-i="book"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">No time to learn and grow</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 HOW BUILT -->
+<section class="slide" data-part="2" data-kicker="How AgentVue was built">
+  <h2>We chose to build it ourselves</h2>
+  <div class="body grid g2" style="gap:28px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card white row"><span class="pill bad">✕</span><p style="margin:0;font-size:14px"><b style="color:var(--ink)">Buy from outside:</b> well-known software companies quoted a high price.</p></div>
+      <div class="card white row"><span class="pill bad">✕</span><p style="margin:0;font-size:14px"><b style="color:var(--ink)">Keep Excel and automate WhatsApp:</b> still manual, mistakes stay.</p></div>
+      <div class="card row" style="background:var(--accent);color:#fff"><span class="pill ok">✓</span><p style="margin:0;font-size:14px;color:#fff"><b>Build in-house:</b> one reliable system, built around how we work.</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card row"><div class="badge solid"><i data-i="clock"></i></div><p style="margin:0;font-size:14px"><b style="color:var(--ink)">First three months:</b> most of the build was done outside office hours, because of the size of the project.</p></div>
+      <div class="card row"><div class="badge solid"><i data-i="bot"></i></div><p style="margin:0;font-size:14px"><b style="color:var(--ink)">AI tools provided</b> (Claude, Copilot and others) helped one developer build it in-house.</p></div>
+      <div class="card row"><div class="badge solid"><i data-i="check"></i></div><p style="margin:0;font-size:14px"><b style="color:var(--ink)">Today:</b> stable and used every day by staff, agents, shops and customers.</p></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-bottom:8px">Thank you to <b>Saleh Bhai</b>, <b>Shabbir Bhai</b> (servers, DevOps and security), <b>Motiur Bhai and the whole team</b> for the trust and support.</div>
+</section>
+
+<!-- WHY IN-HOUSE -->
+<section class="slide" data-part="2" data-kicker="How AgentVue was built · Why in-house">
+  <h2>What building it ourselves gave us</h2>
+  <div class="body grid g3" style="gap:14px;align-content:center;margin-bottom:12px">
+    <div class="card"><div class="row" style="gap:12px"><div class="badge solid"><i data-i="message"></i></div><h3>Easy to explain needs</h3></div><p style="margin-top:10px">The team explains what it needs to someone who knows our business, with no struggle to brief an outside company.</p></div>
+    <div class="card"><div class="row" style="gap:12px"><div class="badge solid"><i data-i="book"></i></div><h3>Knowledge stays with us</h3></div><p style="margin-top:10px">Building it meant learning the whole business in detail, and that brings new ideas for it.</p></div>
+    <div class="card"><div class="row" style="gap:12px"><div class="badge solid"><i data-i="shield"></i></div><h3>Our data stays ours</h3></div><p style="margin-top:10px">Agent and customer data is not handed to an outside company.</p></div>
+    <div class="card"><div class="row" style="gap:12px"><div class="badge solid"><i data-i="sliders"></i></div><h3>Shaped our way</h3></div><p style="margin-top:10px">We customise and improve it whenever our needs change.</p></div>
+    <div class="card"><div class="row" style="gap:12px"><div class="badge solid"><i data-i="key"></i></div><h3>We own it</h3></div><p style="margin-top:10px">No dependence on an outside company to run it or change it.</p></div>
+    <div class="card" style="background:var(--accent);color:#fff"><div class="row" style="gap:12px"><div class="badge" style="background:#fff"><i data-i="users"></i></div><h3>A skill we can offer</h3></div><p style="margin-top:10px;color:#d6d3ff">The know-how is now in-house, ready to offer to other companies through InTouch.</p></div>
+  </div>
+</section>
+
+<!-- 9 THE SHIFT -->
+<section class="slide" data-part="2" data-kicker="The shift">
+  <h2>One platform, anywhere, for everyone</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:14px">
+    <div class="grid g4">
+      <div class="card row" style="padding:12px 14px"><div class="badge"><i data-i="users"></i></div><p style="margin:0"><b style="color:var(--ink)">Staff</b><br>every agent, SIM, report and payment</p></div>
+      <div class="card row" style="padding:12px 14px"><div class="badge"><i data-i="phone"></i></div><p style="margin:0"><b style="color:var(--ink)">Agents</b><br>their own SIMs and usage</p></div>
+      <div class="card row" style="padding:12px 14px"><div class="badge"><i data-i="store"></i></div><p style="margin:0"><b style="color:var(--ink)">Shops and customers</b><br>their own Topsim portals</p></div>
+      <div class="card row" style="padding:12px 14px;background:var(--accent)"><div class="badge" style="background:#fff"><i data-i="refresh"></i></div><p style="margin:0;color:#d6d3ff"><b style="color:#fff">Every 30 min</b><br>usage updates itself</p></div>
+    </div>
+    <img class="shot" src="images/shot-all-agent-sims.jpg" alt="All Agent SIMs page" style="width:840px;height:210px;object-fit:cover;object-position:top">
+    <div class="src">All Agent SIMs: every SIM and agent on one page · <b>agentvue.co.uk/admin/agents-sims</b></div>
+  </div>
+</section>
+
+<!-- 10 DAILY REPORTING -->
+<section class="slide" data-part="3" data-kicker="Results · Daily reporting">
+  <h2>Nobody prepares the daily report any more</h2>
+  <p class="lead">Three people used to spend about two hours each, every day, on reports.</p>
+  <div class="body steps" style="grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1.25fr;align-items:center">
+    <div class="step" style="text-align:center"><div class="big" style="font-size:30px">3 × 2 h</div><p>3 people, 2 hours each</p></div>
+    <div class="arrow">→</div>
+    <div class="step" style="text-align:center"><div class="big" style="font-size:30px">6 h</div><p>every day</p></div>
+    <div class="arrow">→</div>
+    <div class="step" style="text-align:center"><div class="big" style="font-size:30px">132 h</div><p>every month</p></div>
+    <div class="arrow">→</div>
+    <div class="step hi" style="text-align:center;padding:24px 16px"><div class="big" style="font-size:40px;color:#fff">≈1,600 h</div><p style="font-size:13px">every year, now free for customers and growth</p></div>
+  </div>
+  <div class="callout" style="margin-bottom:6px"><b>Also automatic now:</b> billing cycle changes, and multi-user updates every 30 minutes.</div>
+  <div class="src" style="margin-bottom:10px">Estimate, counted low.</div>
+</section>
+
+<!-- 11 COMMISSION AND PAYMENTS -->
+<section class="slide" data-part="3" data-kicker="Results · Commission and payments">
+  <h2>Monthly payments: days became minutes</h2>
+  <div class="body grid" style="grid-template-columns:1.5fr 1fr;gap:32px">
+    <div>
+      <div class="bar-row"><div class="lbl">Every agent's monthly invoice</div>
+        <div class="cmp"><em>Before</em><div class="track"><div class="fill" style="width:100%"></div></div><strong>7–10 days</strong></div>
+        <div class="cmp"><em class="now">Now</em><div class="track"><div class="fill now" style="width:2%"></div></div><strong class="now">under 1 hour</strong></div></div>
+      <div class="bar-row"><div class="lbl">Paying agents</div>
+        <div class="cmp"><em>Before</em><div class="track"><div class="fill" style="width:100%"></div></div><strong>2.5–3 hours</strong></div>
+        <div class="cmp"><em class="now">Now</em><div class="track"><div class="fill now" style="width:25%"></div></div><strong class="now">35–45 min</strong></div></div>
+      <div class="bar-row"><div class="lbl">BT SIM owner payments</div>
+        <div class="cmp"><em>Before</em><div class="track"><div class="fill" style="width:100%"></div></div><strong>1 full day</strong></div>
+        <div class="cmp"><em class="now">Now</em><div class="track"><div class="fill now" style="width:2%"></div></div><strong class="now">about 10 min</strong></div></div>
+      <div class="src" style="margin-top:14px">Bar length = time the task takes.</div>
+    </div>
+    <div class="card">
+      <h3>Rules built in</h3>
+      <p style="margin-bottom:12px">So money is right without checking by hand.</p>
+      <div class="chips">
+        <span class="chip">✓ Eligibility</span><span class="chip">✓ Late-paying operators</span>
+        <span class="chip">✓ Minimum payout rolls over</span><span class="chip">✓ A month can never be paid twice</span>
+        <span class="chip">✓ Draft, check, then issue</span><span class="chip">✓ Invoices kept 6 years</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 PROTECTING MONEY -->
+<section class="slide" data-part="3" data-kicker="Results · Protecting money">
+  <h2>Misuse is seen at once, and agents know when to stop</h2>
+  <div class="body grid" style="grid-template-columns:auto auto 1fr;gap:20px;align-items:start">
+    <img class="shot" src="images/shot-access-numbers.jpg" alt="Access numbers used per SIM" style="height:330px;width:auto">
+    <img class="shot" src="images/shot-usage-status.jpg" alt="Usage status per SIM" style="height:330px;width:auto">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:14px 16px"><h3>Access numbers used</h3><p>Each SIM shows the numbers it dialled, Assigned or Not assigned. Helps reduce the risk of supplier overcharges.</p></div>
+      <div class="card" style="padding:14px 16px"><h3>Usage status</h3><p>A plain warning on every SIM, up to "Finished, Stop Now!!".</p></div>
+      <div class="card" style="padding:14px 16px"><h3>Agent reminders</h3><p>Staff notify agents in a few clicks. No more month-end chasing on WhatsApp.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12b DAILY LIMIT RISK -->
+<section class="slide" data-part="3" data-kicker="Results · Daily limit risk">
+  <h2>Act before a SIM runs out of minutes</h2>
+  <p class="lead">Every SIM's daily limit is checked against the minutes and days left this month, on Reports and All Agent SIMs.</p>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px">
+    <div class="grid g4" style="gap:12px">
+      <div class="card" style="background:var(--ok-bg)"><span class="pill ok">On track</span><p style="margin-top:8px">The limit will use the bundle in time.</p></div>
+      <div class="card" style="background:var(--warn-bg)"><span class="pill warn">Use now</span><p style="margin-top:8px">Little room left: the agent should use minutes now.</p></div>
+      <div class="card" style="background:var(--warn-bg)"><span class="pill warn" style="background:#ffe1b3">Act soon</span><p style="margin-top:8px">Staff should raise the daily limit soon.</p></div>
+      <div class="card" style="background:var(--bad-bg)"><span class="pill bad">Limit too low</span><p style="margin-top:8px">The minutes cannot be used at today's limit.</p></div>
+    </div>
+    <div class="steps" style="grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:center">
+      <div class="step row" style="gap:12px"><div class="badge solid"><i data-i="clock"></i></div><div><h3>Works it out</h3><p>Minutes left, days left, minutes needed per day</p></div></div>
+      <div class="arrow">→</div>
+      <div class="step row" style="gap:12px"><div class="badge solid"><i data-i="sliders"></i></div><div><h3>Suggests a limit</h3><p>A new daily limit for each SIM at risk</p></div></div>
+      <div class="arrow">→</div>
+      <div class="step row hi" style="gap:12px"><div class="badge" style="background:#fff"><i data-i="bell"></i></div><div><h3>Shows the warning</h3><p>Staff see it and alert agents in a few clicks</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 FOUNDATION -->
+<section class="slide" data-part="4" data-kicker="A foundation built to last">
+  <h2>Built to change, not hard-coded</h2>
+  <div class="body grid g3" style="align-content:center;gap:16px">
+    <div class="card"><div class="badge solid"><i data-i="sliders"></i></div><h3 style="margin-top:12px">Set up, not coded</h3><p>New networks, suppliers and packages are added from simple pages.</p></div>
+    <div class="card"><div class="badge solid"><i data-i="database"></i></div><h3 style="margin-top:12px">Our own call history</h3><p>Copied once, kept 2 years. Fast reports, even if Teleflow is briefly down.</p></div>
+    <div class="card"><div class="badge solid"><i data-i="key"></i></div><h3 style="margin-top:12px">Right access</h3><p>Each role sees only what it needs. Change History kept 6 years.</p></div>
+    <div class="card"><div class="badge solid"><i data-i="book"></i></div><h3 style="margin-top:12px">Help Chat</h3><p>About 180 guides in English and Bangla. New joiners learn faster.</p></div>
+    <div class="card"><div class="badge solid"><i data-i="bell"></i></div><h3 style="margin-top:12px">Chat and alerts</h3><p>Staff and agents talk inside AgentVue; alerts arrive even when it is closed.</p></div>
+    <div class="card"><div class="badge solid"><i data-i="refresh"></i></div><h3 style="margin-top:12px">Zoho CRM two-way sync</h3><p>Live since 17 December 2026: no double typing between AgentVue and Zoho CRM.</p></div>
+  </div>
+</section>
+
+<!-- BRIDGE: AgentVue core to Topsim (Emad, 17 December 2026) -->
+<section class="slide" data-part="5" data-kicker="Topsim · Inside AgentVue">
+  <h2>The same platform now runs Topsim</h2>
+  <div class="body grid" style="grid-template-columns:1fr 56px 1fr;gap:16px;align-items:center">
+    <div class="card" style="padding:26px"><div class="kicker">Built first for agents</div>
+      <ul class="list" style="margin-top:14px">
+        <li><i>✓</i>Daily usage reports</li>
+        <li><i>✓</i>Commission and payments</li>
+        <li><i>✓</i>Daily limits and warnings</li>
+      </ul></div>
+    <div class="arrow" style="font-size:34px;text-align:center;color:var(--accent)">→</div>
+    <div class="card" style="padding:26px;background:var(--accent);color:#fff"><div class="kicker" style="color:#d6d3ff">Now also Topsim</div>
+      <ul class="list" style="margin-top:14px;color:#fff">
+        <li><i style="background:#fff;color:var(--accent)">✓</i>Orders and online agreements</li>
+        <li><i style="background:#fff;color:var(--accent)">✓</i>Customer accounts and payments</li>
+        <li><i style="background:#fff;color:var(--accent)">✓</i>Retailer shops and partners</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 6 TOPSIM BEFORE -->
+<section class="slide" data-part="5" data-kicker="Topsim · Where we started">
+  <h2>On the old system, every order meant manual work</h2>
+  <div class="body grid" style="grid-template-columns:280px 1fr;gap:28px;align-items:center;margin-bottom:12px">
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div class="big acc" style="font-size:64px">≈160</div>
+      <div class="cap" style="font-size:15px"><b>orders on the old system</b></div>
+      <div class="chip" style="margin-top:14px">each one handled by hand</div>
+    </div>
+    <ul class="list" style="gap:11px">
+      <li><i>1</i>Name, address and order details typed into Excel by hand.</li>
+      <li><i>2</i>Each agreement built in Zoho Sign (10–12 minutes), then a link emailed and chased.</li>
+      <li><i>3</i>Many customers never signed, so orders were delayed or lost.</li>
+      <li><i>4</i>No customer account, and payments worked out by hand.</li>
+      <li><i>5</i>The old admin panel ran on its own server, with no stock management.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- TOPSIM OVERALL: manual -> automatic -->
+<section class="slide" data-part="5" data-kicker="Topsim · The big picture">
+  <h2>From manual work to one automatic flow</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:12px;margin-top:14px;margin-bottom:16px">
+    <div class="flowtab">
+      <div class="fh"></div><div class="fh">Before</div><div></div><div class="fh now">Now</div>
+      <b>Order</b><span class="was">Details taken by hand</span><i>→</i><span class="is">Ordered on the Topsim website</span>
+      <b>Customer details</b><span class="was">Typed into Excel</span><i>→</i><span class="is">Saved automatically in AgentVue</span>
+      <b>Agreement</b><span class="was">Built in Zoho Sign, link chased</span><i>→</i><span class="is">Signed online, straight after ordering</span>
+      <b>First payment</b><span class="was">Handled separately by staff</span><i>→</i><span class="is">Shown to the customer in the same visit</span>
+      <b>Customer account</b><span class="was">None</span><i>→</i><span class="is">Own login to follow every step</span>
+      <b>Payments</b><span class="was">Worked out by hand</span><i>→</i><span class="is">Monthly charges worked out automatically</span>
+      <b>Overview</b><span class="was">Excel reports</span><i>→</i><span class="is">Topsim Dashboard, live</span>
+    </div>
+    <div class="grid g3" style="gap:12px">
+      <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge solid" style="width:36px;height:36px"><i data-i="check"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">Fewer mistakes: details are typed once</p></div>
+      <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge solid" style="width:36px;height:36px"><i data-i="clock"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">Less manual work for the team</p></div>
+      <div class="card row" style="padding:12px 14px;gap:10px"><div class="badge solid" style="width:36px;height:36px"><i data-i="users"></i></div><p style="margin:0;font-size:13px;color:var(--ink);font-weight:600">Time freed to focus on growth</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 TOPSIM CUSTOMER -->
+<section class="slide" data-part="5" data-kicker="Topsim · For the customer">
+  <h2>Order, sign and pay in one visit</h2>
+  <div class="body grid" style="grid-template-columns:330px 1fr;gap:24px;align-items:center">
+    <div class="steps" style="grid-template-columns:1fr">
+      <div class="step row" style="padding:10px 14px"><div class="n" style="margin:0">1</div><div><h3>Simple order form</h3><p>Keep their number or take a new one; SIM or eSIM</p></div></div>
+      <div class="step row" style="padding:10px 14px"><div class="n" style="margin:0">2</div><div><h3>Address from the postcode</h3><p>No long form to fill in</p></div></div>
+      <div class="step row" style="padding:10px 14px"><div class="n" style="margin:0">3</div><div><h3>Agreement and Direct Debit</h3><p>Signed online straight after the order</p></div></div>
+      <div class="step row hi" style="padding:10px 14px"><div class="n" style="margin:0">4</div><div><h3>Their own account</h3><p>Every step of the order, in one place</p></div></div>
+    </div>
+    <div>
+      <img class="shot" src="images/shot-topsim-website.jpg" alt="Topsim website" style="width:100%;height:auto">
+      <div class="src">The Topsim website · <b>topsim.co.uk</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 TOPSIM TEAM -->
+<section class="slide" data-part="5" data-kicker="Topsim · For our team">
+  <h2>Agreements now automatic: 25–30 hours saved</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px"><span>301 Topsim orders this year</span><span>Bar length = number of orders</span></div>
+      <div style="display:flex;gap:4px;height:92px">
+        <div style="flex:160;background:var(--track);border-radius:14px 0 0 14px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center">
+          <b style="font-size:20px;color:var(--ink)">About 160 orders · old system</b>
+          <span style="font-size:13px;color:var(--body)">Each agreement built by hand in Zoho Sign: hours of manual work</span></div>
+        <div style="flex:140;background:var(--accent);border-radius:0 14px 14px 0;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;color:#fff">
+          <b style="font-size:20px">About 140 orders · AgentVue</b>
+          <span style="font-size:13px;color:#d6d3ff">Agreements automatic: <b style="color:#fff">25–30 h saved</b></span></div>
+      </div>
+    </div>
+    <div class="callout">The team's struggle with manual agreements is why the automatic agreements were built.</div>
+    <div class="grid g4" style="gap:12px">
+      <div class="card"><h3>No orders lost</h3><p>Nobody waits for a signature link any more.</p></div>
+      <div class="card"><h3>One place</h3><p>Plans, prices, agreements, stock and customers.</p></div>
+      <div class="card"><h3>Fewer mistakes</h3><p>The customer types their details once.</p></div>
+      <div class="card"><h3>Topsim Dashboard</h3><p>Orders, agreements, activations and partners, live.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 WHY RETAILER -->
+<section class="slide" data-part="6" data-kicker="The Retailer Programme · Why">
+  <h2>Two ways to reach customers, working together</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:18px;justify-content:center;margin-bottom:12px">
+    <div class="grid" style="grid-template-columns:1fr 44px 1fr;align-items:stretch">
+      <div class="card" style="padding:26px">
+        <div class="row"><div class="badge solid"><i data-i="megaphone"></i></div><h3 style="font-size:19px">Online marketing</h3></div>
+        <ul class="list" style="margin-top:16px;gap:10px">
+          <li style="font-size:14px"><span class="pill ok">✓</span>Reaches many people quickly</li>
+          <li style="font-size:14px"><span class="pill ok">✓</span>Builds the Topsim name</li>
+          <li style="font-size:14px"><span class="pill ok">✓</span>Brings customers from anywhere in the UK</li>
+        </ul>
+      </div>
+      <div class="arrow" style="align-self:center;font-size:28px">+</div>
+      <div class="card" style="padding:26px;background:var(--accent);color:#fff">
+        <div class="row"><div class="badge" style="background:#fff"><i data-i="store"></i></div><h3 style="font-size:19px">Local shops</h3></div>
+        <ul class="list" style="margin-top:16px;gap:10px">
+          <li style="font-size:14px"><span class="pill ok">✓</span>Face-to-face trust in the local area</li>
+          <li style="font-size:14px"><span class="pill ok">✓</span>Commission only after the customer pays</li>
+          <li style="font-size:14px"><span class="pill ok">✓</span>And only when the SIM is active</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="font-size:15px;text-align:center;border-left:0;border-radius:12px"><b>Together:</b> more customers, and more ways to find the right ones.</div>
+  </div>
+</section>
+
+<!-- 16 HOW IT WORKS -->
+<section class="slide" data-part="6" data-kicker="The Retailer Programme · How it works">
+  <h2>Distributors bring shops; shops bring customers</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:22px;justify-content:center">
+    <div class="steps" style="grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center">
+      <div class="step" style="text-align:center"><div class="badge solid" style="margin:0 auto 10px"><i data-i="users"></i></div><h3>Distributor</h3><p>A partner who brings other shops</p></div>
+      <div class="arrow">→</div>
+      <div class="step" style="text-align:center"><div class="badge solid" style="margin:0 auto 10px"><i data-i="store"></i></div><h3>Retailer (shop)</h3><p>Its own QR page and poster</p></div>
+      <div class="arrow">→</div>
+      <div class="step hi" style="text-align:center"><div class="badge" style="margin:0 auto 10px;background:#fff"><i data-i="user"></i></div><h3>Customer</h3><p>Same easy form, agreement and Direct Debit</p></div>
+    </div>
+    <div class="chips" style="justify-content:center">
+      <span class="chip"><i data-i="qr"></i>QR page and poster per shop</span>
+      <span class="chip"><i data-i="sliders"></i>Commission set per shop and plan, one-off or monthly</span>
+      <span class="chip"><i data-i="check"></i>Earned at the customer's first payment</span>
+      <span class="chip"><i data-i="refresh"></i>Taken back if the customer leaves early</span>
+    </div>
+  </div>
+</section>
+
+<!-- 17 WHAT PARTNERS GET -->
+<section class="slide" data-part="6" data-kicker="The Retailer Programme · Partner portals">
+  <h2>Every partner sees their own results</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px">
+    <div class="grid g2">
+      <div class="card" style="padding:22px">
+        <div class="row"><div class="badge solid"><i data-i="store"></i></div><h3 style="font-size:18px">Retailer portal</h3></div>
+        <div class="chips" style="margin-top:14px"><span class="chip">QR code</span><span class="chip">Orders</span><span class="chip">Activation rate</span><span class="chip">Plans they sell</span><span class="chip">Their commission</span><span class="chip">Monthly statements</span></div>
+      </div>
+      <div class="card" style="padding:22px">
+        <div class="row"><div class="badge solid"><i data-i="users"></i></div><h3 style="font-size:18px">Distributor portal</h3></div>
+        <div class="chips" style="margin-top:14px"><span class="chip">Each shop's performance</span><span class="chip">Their own commission</span><span class="chip">Statements</span></div>
+      </div>
+    </div>
+    <div class="callout row" style="gap:12px"><i data-i="shield"></i><span><b>Protected:</b> bank details are masked, and no customer personal data is shown to partners.</span></div>
+  </div>
+</section>
+
+<!-- 18 WHERE WE ARE -->
+<section class="slide" data-part="6" data-kicker="The Retailer Programme · Today">
+  <h2>Live, working, and ready for many more shops</h2>
+  <div class="body grid" style="grid-template-columns:1.4fr 1fr;gap:28px;align-items:center">
+    <div>
+      <div class="bar-row"><div class="cmp" style="grid-template-columns:130px 1fr 40px"><em style="font-size:13px;color:var(--ink)">Shops signed</em><div class="track" style="height:22px;border-radius:11px"><div class="fill now" style="width:100%;border-radius:11px"></div></div><strong>10</strong></div></div>
+      <div class="bar-row"><div class="cmp" style="grid-template-columns:130px 1fr 40px"><em style="font-size:13px;color:var(--ink)">Customers</em><div class="track" style="height:22px;border-radius:11px"><div class="fill now" style="width:50%;border-radius:11px"></div></div><strong>5</strong></div></div>
+      <div class="bar-row"><div class="cmp" style="grid-template-columns:130px 1fr 40px"><em style="font-size:13px;color:var(--ink)">SIMs active</em><div class="track" style="height:22px;border-radius:11px"><div class="fill now" style="width:40%;border-radius:11px"></div></div><strong>4</strong></div></div>
+      <div class="callout" style="margin-top:22px">Logins, plans, commission and statements all work.</div>
+      <div class="src" style="margin-top:10px">Live figures on the Topsim Dashboard · <b>agentvue.co.uk/admin/dashboard/topsim?tab=retailers</b></div>
+    </div>
+    <div class="card row" style="gap:18px;padding:22px">
+      <div class="ring" style="width:120px;height:120px">
+        <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--track)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.3 314.2"/></svg>
+        <div class="val"><b style="font-size:30px">4/5</b><span>active</span></div>
+      </div>
+      <p style="margin:0;font-size:14px"><b style="color:var(--ink);display:block;font-size:16px">An early, clean start</b>4 of 5 customers already have an active SIM, with no problems.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 WHAT COMES NEXT -->
+<section class="slide" data-part="7" data-kicker="What comes next" data-note="Zoho CRM moved to slide 21 (Foundation). 2027 work lives in the live list (Timeline). Before 23 December: update the Stripe status.">
+  <h2>This week, and what comes next</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px;justify-content:center">
+    <div class="card" style="background:var(--accent);color:#fff;padding:24px 28px"><div class="kicker" style="color:#d6d3ff">This week</div>
+      <div class="grid g2" style="gap:28px;margin-top:14px">
+        <div class="row" style="align-items:flex-start;gap:14px"><div class="badge" style="background:#fff;color:var(--accent)"><i data-i="refresh"></i></div>
+          <div><h3>Stripe payments <span class="pill warn">In progress</span></h3><p style="color:#d6d3ff;margin-top:4px">One customer, many orders, collected reliably</p></div></div>
+        <div class="row" style="align-items:flex-start;gap:14px"><div class="badge" style="background:#fff;color:var(--accent)"><i data-i="bell"></i></div>
+          <div><h3>SIM risk alerts <span class="pill ok">Done</span></h3><p style="color:#d6d3ff;margin-top:4px">Warnings before a daily limit runs out</p></div></div>
+      </div></div>
+    <div class="callout"><b>Already built, waiting for sign-off:</b> time-limited team access and the read-only GoCardless sync.</div>
+    <div class="card row" style="gap:14px;padding:16px 22px"><div class="badge solid"><i data-i="sheet"></i></div><p style="margin:0"><b style="color:var(--ink)">What comes next:</b> in the live list, agreed with the team (Timeline).</p></div>
+  </div>
+</section>
+
+<!-- 26b TEAM ASK (Saleh's requirement) -->
+<section class="slide" data-part="7" data-kicker="What comes next · The team" data-note="Saleh's requirement (17 December 2026): ask the team in the meeting what they need to move fully to AgentVue.">
+  <h2>What do you need to move fully to AgentVue?</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:18px;justify-content:center">
+    <div class="callout" style="font-size:17px;padding:16px 20px"><b>Tell us:</b> any missing feature, any training you need, any problem using AgentVue. We will solve it.</div>
+    <div class="grid g3" style="gap:16px">
+      <div class="card"><div class="badge solid"><i data-i="check"></i></div><h3 style="margin-top:12px">Commit</h3><p>Share your needs, then move each task to AgentVue on time, as agreed in the live list.</p></div>
+      <div class="card"><div class="badge solid"><i data-i="users"></i></div><h3 style="margin-top:12px">Work together</h3><p>Teach each other, learn from each other and grow together.</p></div>
+      <div class="card"><div class="badge solid"><i data-i="shield"></i></div><h3 style="margin-top:12px">Stay secure</h3><p>Follow the security rules every day. Something odd? Tell management at once.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 TEAM COMMITTED -->
+<section class="slide" data-part="7" data-kicker="The team · Committed">
+  <h2>One step left: we all work in AgentVue</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+    <div class="steps" style="grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;align-items:center">
+      <div class="step"><div class="n">1</div><h3>AgentVue is ready</h3><p>Reports, payments and Topsim already run here</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">2</div><h3>Tell us what is missing</h3><p>Every remaining need is listed</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">3</div><h3>We commit</h3><p>Once it is built, AgentVue only</p></div>
+      <div class="arrow">→</div>
+      <div class="step hi"><div class="n">4</div><h3>Manual files stop</h3><p>No more SharePoint Excel copies</p></div>
+    </div>
+    <div class="callout" style="font-size:17px;padding:16px 20px"><b>How it works:</b> every need you raise is listed, built, then the manual file stops.</div>
+  </div>
+</section>
+
+<!-- 23 TIMELINE -->
+<section class="slide" data-part="7" data-kicker="The team · Timeline" data-note="The live list is an Excel file on SharePoint, next to the pptx. The button gets its link once the files are uploaded (Emad gives SharePoint access). Before the meeting, copy the first rows from Excel into this table.">
+  <h2>When each manual task stops for good</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:18px;justify-content:center;margin-bottom:24px">
+    <table>
+      <thead><tr><th>Manual task</th><th>Moves to</th><th>Manual stops from</th><th>Owner</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Agent usage reports</td><td>AgentVue</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td><td><span class="pill ok">Done</span></td></tr>
+        <tr><td colspan="5" style="color:var(--muted);font-size:13px">Next tasks: added with the team in the live list.</td></tr>
+      </tbody>
+    </table>
+    <div class="card row" style="justify-content:space-between;gap:20px;padding:20px 24px">
+      <div class="row" style="gap:14px"><div class="badge solid"><i data-i="sheet"></i></div>
+        <div><h3>The full list lives in Excel, on SharePoint</h3><p style="margin-top:2px">The team adds and updates tasks there together: task, date, owner and status.</p></div></div>
+      <a class="tl-btn live" data-live-link href="#" aria-disabled="true" title="The link is added once the Excel file is on SharePoint">Open the live list ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- 21 TEAMWORK -->
+<section class="slide" data-part="7" data-kicker="The team · Teamwork">
+  <h2>Better every month, together</h2>
+  <div class="body grid" style="grid-template-columns:360px 1fr;gap:36px;align-items:center">
+    <div style="position:relative;width:340px;height:340px">
+      <svg width="340" height="340" viewBox="0 0 340 340" style="position:absolute;inset:0"><circle cx="170" cy="170" r="120" fill="none" stroke="var(--track)" stroke-width="10" stroke-dasharray="14 10"/></svg>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center"><div class="badge solid" style="margin:0 auto;width:56px;height:56px"><i data-i="users"></i></div><div style="font-size:14px;font-weight:700;margin-top:8px">One team</div></div>
+      <div class="chip" style="position:absolute;left:50%;top:22px;transform:translateX(-50%);background:var(--accent);color:#fff">1 · Work in AgentVue</div>
+      <div class="chip" style="position:absolute;right:0;top:50%;transform:translateY(-50%);background:var(--accent);color:#fff">2 · Raise needs</div>
+      <div class="chip" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#fff">3 · Improve</div>
+      <div class="chip" style="position:absolute;left:0;top:50%;transform:translateY(-50%);background:var(--accent);color:#fff">4 · Better results</div>
+    </div>
+    <ul class="list">
+      <li><i>1</i>Everyone works in AgentVue, every day, together.</li>
+      <li><i>2</i>New needs or changes are raised early, not worked around.</li>
+      <li><i>3</i>Each improvement makes the next month easier.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 22 SECURITY -->
+<section class="slide" data-part="7" data-kicker="The team · Security" data-note="Security points to be reviewed by Shabbir Hoshen before the meeting.">
+  <h2>Staying secure in the age of AI</h2>
+  <div class="body grid g2" style="gap:12px 20px;align-content:center">
+    <div class="row"><div class="badge"><i data-i="bot"></i></div><p style="font-size:14px">Never put customer data, passwords or bank details into an AI tool.</p></div>
+    <div class="row"><div class="badge"><i data-i="check"></i></div><p style="font-size:14px">Use only company-approved AI tools, with company accounts.</p></div>
+    <div class="row"><div class="badge"><i data-i="eye"></i></div><p style="font-size:14px">Check what AI gives you before using it: it can be wrong.</p></div>
+    <div class="row"><div class="badge"><i data-i="key"></i></div><p style="font-size:14px">Strong passwords and two-step sign-in on every work account.</p></div>
+    <div class="row"><div class="badge"><i data-i="phone"></i></div><p style="font-size:14px">AI can fake emails and voices: confirm any bank or payment change by phone.</p></div>
+    <div class="row"><div class="badge"><i data-i="users"></i></div><p style="font-size:14px">Never share a login; everyone gets access for their own role.</p></div>
+    <div class="row"><div class="badge"><i data-i="lock"></i></div><p style="font-size:14px">Lock your screen when you step away.</p></div>
+    <div class="row"><div class="badge solid"><i data-i="alert"></i></div><p style="font-size:14px"><b>Something odd?</b> Tell management at once.</p></div>
+  </div>
+</section>
+
+<!-- SPECIAL THANKS: SHABBIR (moved here from the build part, Emad 17 December 2026) -->
+<section class="slide" data-part="9" data-kicker="A special thank you">
+  <h2>Shabbir Bhai: DevOps and server security</h2>
+  <div class="body grid" style="grid-template-columns:220px 1fr;gap:40px;align-items:center">
+    <div class="ring" style="width:220px;height:220px">
+      <svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="94" fill="none" stroke="var(--track)" stroke-width="18"/><circle cx="110" cy="110" r="94" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="590.6 590.6"/></svg>
+      <div class="val"><b style="font-size:52px">200%</b><span>effort</span></div>
+    </div>
+    <div>
+      <ul class="list">
+        <li><i>1</i>Bought and set up the VPS servers</li>
+        <li><i>2</i>Installed and configured every server</li>
+        <li><i>3</i>Handled every change and modification</li>
+        <li><i>4</i>Kept the servers secure, every step of the way</li>
+      </ul>
+      <div class="callout" style="margin-top:18px">His effort is why AgentVue could run this smoothly from day one.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVER SECURITY (Shabbir Bhai) -->
+<section class="slide" data-part="9" data-kicker="A special thank you · Server security" data-note="Taken from the July 2026 server check (VPS_HARDENING_AUDIT.md, things verified as in place). Ask Shabbir Bhai to confirm the list and add anything set up since.">
+  <h2>How Shabbir Bhai keeps our server safe</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:18px;justify-content:center;margin-bottom:12px">
+    <div class="steps" style="grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1.15fr;align-items:stretch">
+      <div class="step row" style="gap:10px;background:var(--bad-bg)"><div class="badge" style="background:#fff;color:var(--bad-ink)"><i data-i="globe"></i></div><div><h3>The internet</h3><p>Anyone, including attackers</p></div></div>
+      <div class="arrow" style="align-self:center">→</div>
+      <div class="step row" style="gap:10px"><div class="badge solid"><i data-i="shield"></i></div><div><h3>Firewall</h3><p>Blocks everything not allowed in</p></div></div>
+      <div class="arrow" style="align-self:center">→</div>
+      <div class="step row" style="gap:10px"><div class="badge solid"><i data-i="lock"></i></div><div><h3>Secure gateway</h3><p>HTTPS only, modern encryption</p></div></div>
+      <div class="arrow" style="align-self:center">→</div>
+      <div class="step row hi" style="gap:10px"><div class="badge" style="background:#fff"><i data-i="server"></i></div><div><h3>AgentVue and its data</h3><p>Private: not reachable from outside</p></div></div>
+    </div>
+    <div class="grid g4" style="gap:12px">
+      <div class="card" style="padding:14px 16px"><h3>Attackers banned</h3><p>Repeated failed logins are blocked automatically.</p></div>
+      <div class="card" style="padding:14px 16px"><h3>Certificates renew</h3><p>The secure certificate renews by itself; no expiry surprises.</p></div>
+      <div class="card" style="padding:14px 16px"><h3>No extra powers</h3><p>App containers run without special system rights.</p></div>
+      <div class="card" style="padding:14px 16px"><h3>Controlled access</h3><p>Only Shabbir Bhai changes server settings and secrets.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 THANK YOU -->
+<section class="slide dark" data-part="9" style="justify-content:center">
+  <div class="deco"></div><div class="deco2"></div>
+  <div class="kicker">Thank you</div>
+  <h2 style="font-size:46px;font-weight:800;margin-top:8px">Thank you for the trust and support</h2>
+  <div class="grid g3" style="margin-top:28px;max-width:820px;position:relative">
+    <div style="background:rgba(255,255,255,.10);border-radius:14px;padding:16px"><b style="font-size:15px">Shabbir Bhai</b><p style="font-size:13px;color:#d6d3ff;margin-top:6px">DevOps, servers and security, and taking other work off my desk</p></div>
+    <div style="background:rgba(255,255,255,.10);border-radius:14px;padding:16px"><b style="font-size:15px">Motiur Bhai and the team</b><p style="font-size:13px;color:#d6d3ff;margin-top:6px">Support, patience and trust throughout the year</p></div>
+    <div style="background:rgba(255,255,255,.16);border-radius:14px;padding:16px"><b style="font-size:15px">Saleh Bhai</b><p style="font-size:13px;color:#d6d3ff;margin-top:6px">The freedom to decide, the trust, and the chance to do something different</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px;font-size:15px">Emad Uddin · Product and Solution Engineer · AgentVue Technical Owner</p>
+  <div class="foot" style="color:#d6d3ff"><span>Questions welcome</span><span>Internal</span></div>
+</section>
+
+</main>
+
+<script>
+  // icons (Lucide-style paths)
+  const P = {
+    sheet:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h2M14 13h2M8 17h2M14 17h2"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+    store:'<path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+    shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+    server:'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+    frown:'<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2M9 9h.01M15 9h.01"/>',
+    down:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+    book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M20 17v5H6.5"/>',
+    database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+    key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    bot:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 2h8M9 13v2M15 13v2"/>',
+    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 20h4v-3"/>',
+    megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
+  };
+  document.querySelectorAll("i[data-i]").forEach(el => {
+    el.outerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${P[el.dataset.i] || ""}</svg>`;
+  });
+
+  // header (kicker + part dots), footer, review numbers and notes
+  const slides = [...document.querySelectorAll(".slide")];
+  const PARTS = 7;
+  slides.forEach((s, i) => {
+    const part = +s.dataset.part;
+    if (s.dataset.kicker) {
+      const dots = Array.from({ length: PARTS }, (_, k) => `<span class="${k + 1 === part ? "on" : ""}"></span>`).join("");
+      s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="kicker">${s.dataset.kicker}</div><div class="dots">${part && part <= PARTS ? dots : ""}</div></div>`);
+      s.insertAdjacentHTML("beforeend", `<div class="foot"><span>AgentVue 2026 Review</span><span>${i + 1} / ${slides.length}<img src="images/logo-phonate.png" alt=""></span></div>`);
+    }
+    s.insertAdjacentHTML("beforebegin", `<div class="num">Slide ${i + 1}</div>${s.dataset.note ? `<div class="note">Note for Emad: ${s.dataset.note}</div>` : ""}`);
+  });
+
+  // timeline: "Open the live list" stays inactive until the SharePoint link is set here
+  const LIVE_LIST_URL = ""; // paste the Excel file's SharePoint link once it is uploaded
+  document.querySelectorAll("[data-live-link]").forEach(a => {
+    if (LIVE_LIST_URL) { a.href = LIVE_LIST_URL; a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); a.title = "Opens the Excel list on SharePoint"; }
+    else a.addEventListener("click", e => e.preventDefault());
+  });
+
+  // present mode
+  let cur = 0;
+  const fit = () => {
+    const k = Math.min(innerWidth / 960, innerHeight / 540);
+    slides.forEach(s => s.style.transform = document.body.classList.contains("presenting") ? `translate(-50%,-50%) scale(${k})` : "");
+  };
+  const show = n => { cur = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, i) => s.classList.toggle("current", i === cur)); };
+  const start = () => { document.body.classList.add("presenting"); show(cur); fit(); document.documentElement.requestFullscreen?.().catch(() => {}); };
+  const stop = () => { document.body.classList.remove("presenting"); fit(); if (document.fullscreenElement) document.exitFullscreen(); slides[cur].scrollIntoView({ block: "center" }); };
+  document.getElementById("present").addEventListener("click", start);
+  addEventListener("resize", fit);
+  addEventListener("keydown", e => {
+    if (e.target.closest("input, select, textarea")) return; // typing in the timeline never moves slides
+    const on = document.body.classList.contains("presenting");
+    if (!on && (e.key === "p" || e.key === "P")) return start();
+    if (!on) return;
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Escape") stop();
+  });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("presenting")) stop(); });
+  document.addEventListener("click", e => { if (document.body.classList.contains("presenting") && !e.target.closest("button, input, select, table, a")) show(cur + 1); });
+</script>
+</body>
+</html>
