@@ -18,17 +18,31 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:"Poppins","Segoe UI",Arial,sans-serif; background:#e9ebf0; color:var(--ink); }
 
-  /* ---------- top bar (review mode) ---------- */
-  .bar { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid #d5d9e2; padding:12px 24px; display:flex; gap:16px; align-items:center; }
-  .bar h1 { font-size:16px; font-weight:700; margin-right:auto; }
-  .bar p { font-size:13px; color:#4b4a6e; }
-  .btn { font:inherit; font-size:14px; font-weight:600; height:44px; padding:0 20px; border-radius:22px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  /* ---------- app shell: slide rail + stage (PowerPoint-like) ---------- */
+  html, body { height:100%; overflow:hidden; }
+  .bar { height:56px; background:#fff; border-bottom:1px solid #d5d9e2; padding:0 16px 0 20px; display:flex; gap:16px; align-items:center; }
+  .bar h1 { font-size:15px; font-weight:700; margin-right:auto; }
+  .bar p { font-size:12px; color:#6b6a8e; }
+  .bar .count { font-size:13px; font-weight:600; color:var(--ink); min-width:64px; text-align:right; }
+  .btn { font:inherit; font-size:14px; font-weight:600; height:40px; padding:0 20px; border-radius:20px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
   .btn:hover { background:#3a25c0; }
   .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-  .deck { width:960px; margin:32px auto 80px; }
-  .note { font-size:13px; color:#6b4e00; background:#fff4e5; border:1px solid #f3d9a8; border-radius:8px; padding:8px 12px; margin:-8px 0 12px; }
-  .num { font-size:12px; font-weight:600; color:#6b6a8e; margin:0 0 6px 4px; }
-
+  .app { display:grid; grid-template-columns:232px 1fr; height:calc(100% - 56px); }
+  .side { overflow-y:auto; background:#f4f5f9; border-right:1px solid #d5d9e2; padding:12px 12px 24px 8px; }
+  .thumb { display:flex; gap:6px; align-items:flex-start; width:100%; background:none; border:0; padding:4px 0; margin-bottom:6px; cursor:pointer; font:inherit; text-align:left; }
+  .thumb .n { width:22px; font-size:11px; font-weight:600; color:#6b6a8e; text-align:right; padding-top:2px; flex:none; }
+  .thumb .frame { position:relative; width:172px; height:97px; border-radius:6px; overflow:hidden; outline:1px solid #d5d9e2; background:#fff; flex:none; }
+  .thumb .frame > .slide { position:absolute; left:0; top:0; transform:scale(0.17917); transform-origin:0 0; margin:0; box-shadow:none; border-radius:0; display:flex; pointer-events:none; }
+  .thumb:hover .frame { outline:2px solid #b9b2f2; }
+  .thumb.on .frame { outline:3px solid var(--accent); }
+  .thumb.on .n { color:var(--accent); }
+  .thumb:focus-visible { outline:none; } .thumb:focus-visible .frame { outline:3px solid var(--ink); }
+  .stage { position:relative; overflow:hidden; background:#e9ebf0; }
+  .deck { position:absolute; inset:0 0 56px 0; }
+  .deck .slide { display:none; position:absolute; left:50%; top:50%; margin:0; transform-origin:center; }
+  .deck .slide.current { display:flex; }
+  .note { position:absolute; left:24px; right:24px; bottom:10px; min-height:36px; font-size:13px; color:#6b4e00; background:#fff4e5; border:1px solid #f3d9a8; border-radius:8px; padding:8px 12px; }
+  .note:empty { display:none; }
   /* ---------- slide ---------- */
   .slide { position:relative; width:960px; height:540px; background:var(--bg); border-radius:12px; overflow:hidden; box-shadow:0 8px 24px rgba(22,34,58,.12); margin-bottom:28px; padding:40px 56px 44px 64px; display:flex; flex-direction:column; }
   .slide::before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--accent); }
@@ -155,25 +169,25 @@
   td.blank span { display:inline-block; width:120px; height:28px; border:1.5px dashed var(--muted); border-radius:8px; }
 
   /* ---------- present mode ---------- */
-  body.presenting { background:#0d0b2a; overflow:hidden; }
-  body.presenting .bar, body.presenting .note, body.presenting .num { display:none; }
-  body.presenting .deck { margin:0; width:auto; }
-  body.presenting .slide { display:none; position:fixed; left:50%; top:50%; margin:0; border-radius:0; box-shadow:none; transform-origin:center; }
-  body.presenting .slide.current { display:flex; }
+  body.presenting { background:#0d0b2a; }
+  body.presenting .bar, body.presenting .side, body.presenting .note { display:none; }
+  body.presenting .app { display:block; height:100%; }
+  body.presenting .stage { position:fixed; inset:0; background:#0d0b2a; }
+  body.presenting .deck { inset:0; }
+  body.presenting .slide { border-radius:0; box-shadow:none; }
   .hint { display:none; position:fixed; bottom:12px; right:16px; font-size:12px; color:#9a99b8; z-index:30; }
-  body.presenting .hint { display:block; }
-</style>
-<meta name="robots" content="noindex,nofollow"><style>.note{display:none!important}</style></head>
+  body.presenting .hint { display:block; }</style>
+<meta name="robots" content="noindex,nofollow"><style>.note{display:none!important}.deck{inset:0!important}</style></head>
 <body>
 
 <div class="bar">
-  <h1>AgentVue 2026 Review · full deck (HTML demo, design D + Poppins)</h1>
-  <p>Review: scroll. Present: button or press P · arrow keys (← → ↑ ↓) to move · Esc to leave.</p>
+  <h1>AgentVue 2026 Review</h1>
+  <p>Arrow keys move · P presents · Esc leaves</p><span class="count" id="count" aria-live="polite"></span>
   <button class="btn" id="present" type="button">Present</button>
 </div>
 <div class="hint">← → ↑ ↓ to move · Esc to leave</div>
 
-<main class="deck" id="deck">
+<div class="app"><aside class="side" id="side" aria-label="Slides"></aside><div class="stage" id="stage"><main class="deck" id="deck">
 
 <!-- 1 COVER -->
 <section class="slide dark" data-part="0" style="justify-content:center">
@@ -752,7 +766,7 @@
   <div class="foot" style="color:#d6d3ff"><span>Questions welcome</span><span>Internal</span></div>
 </section>
 
-</main>
+</main><div class="note" id="note"></div></div></div>
 
 <script>
   // icons (Lucide-style paths)
@@ -797,7 +811,7 @@
       s.insertAdjacentHTML("afterbegin", `<div class="top"><div class="kicker">${s.dataset.kicker}</div><div class="dots">${part && part <= PARTS ? dots : ""}</div></div>`);
       s.insertAdjacentHTML("beforeend", `<div class="foot"><span>AgentVue 2026 Review</span><span>${i + 1} / ${slides.length}<img src="images/logo-phonate.png" alt=""></span></div>`);
     }
-    s.insertAdjacentHTML("beforebegin", `<div class="num">Slide ${i + 1}</div>${s.dataset.note ? `<div class="note">Note for Emad: ${s.dataset.note}</div>` : ""}`);
+
   });
 
   // timeline: published list = timeline.json next to this page (GitHub); edits stay in this browser until exported
@@ -820,10 +834,11 @@
         <td><input aria-label="Owner (role or team)" data-k="owner" value="${esc(r.owner)}" placeholder="Role or team"></td>
         <td><select aria-label="Status" data-k="status" class="${cls(r.status)}">${STATUSES.map(s => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
         <td><button type="button" class="del" aria-label="Remove this task" title="Remove">×</button></td></tr>`).join("");
+      document.dispatchEvent(new Event("tl-change"));
     };
     body.addEventListener("input", e => {
       const el = e.target, i = +el.closest("tr").dataset.i;
-      rows[i][el.dataset.k] = el.value;
+      rows[i][el.dataset.k] = el.value; document.dispatchEvent(new Event("tl-change"));
       if (el.tagName === "SELECT") el.className = cls(el.value);
       save();
     });
@@ -856,28 +871,60 @@
     };
     fetch("timeline.json", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()).then(j => { published = j; }).catch(() => {}).finally(load);
   })();
-  // present mode
-  let cur = 0;
-  const fit = () => {
-    const k = Math.min(innerWidth / 960, innerHeight / 540);
-    slides.forEach(s => s.style.transform = document.body.classList.contains("presenting") ? `translate(-50%,-50%) scale(${k})` : "");
+  // slide rail (thumbnails) + one slide at a time, like PowerPoint
+  const side = document.getElementById("side"), stage = document.getElementById("stage"), noteBox = document.getElementById("note"), count = document.getElementById("count");
+  const thumbs = slides.map((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "thumb"; b.setAttribute("aria-label", `Slide ${i + 1}`);
+    b.innerHTML = `<span class="n">${i + 1}</span><span class="frame"></span>`;
+    b.addEventListener("click", () => show(i));
+    side.append(b);
+    return b;
+  });
+  const paint = i => { // a static copy of the slide: no ids, no focusable fields
+    const c = slides[i].cloneNode(true);
+    c.classList.remove("current"); c.style.transform = ""; c.setAttribute("inert", ""); c.setAttribute("aria-hidden", "true");
+    c.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); c.removeAttribute("id");
+    c.querySelectorAll("input, select").forEach((el, k) => { const o = slides[i].querySelectorAll("input, select")[k]; if (o) el.setAttribute("value", o.value); });
+    const fr = thumbs[i].querySelector(".frame"); fr.replaceChildren(c);
   };
-  const show = n => { cur = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, i) => s.classList.toggle("current", i === cur)); };
-  const start = () => { document.body.classList.add("presenting"); show(cur); fit(); document.documentElement.requestFullscreen?.().catch(() => {}); };
-  const stop = () => { document.body.classList.remove("presenting"); fit(); if (document.fullscreenElement) document.exitFullscreen(); slides[cur].scrollIntoView({ block: "center" }); };
+  slides.forEach((_, i) => paint(i));
+  document.addEventListener("tl-change", () => paint(slides.findIndex(s => s.querySelector(".tl"))));
+
+  let cur = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const presenting = () => document.body.classList.contains("presenting");
+  const fit = () => {
+    const r = presenting() ? { width: innerWidth, height: innerHeight } : document.getElementById("deck").getBoundingClientRect();
+    const pad = presenting() ? 0 : 24;
+    const k = Math.min((r.width - pad * 2) / 960, (r.height - pad * 2) / 540);
+    slides.forEach(s => s.style.transform = `translate(-50%,-50%) scale(${k})`);
+  };
+  const show = n => {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle("current", i === cur));
+    thumbs.forEach((t, i) => { t.classList.toggle("on", i === cur); if (i === cur) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
+    thumbs[cur].scrollIntoView({ block: "nearest" });
+    const note = slides[cur].dataset.note;
+    noteBox.textContent = note ? `Note for Emad: ${note}` : "";
+    count.textContent = `${cur + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${cur + 1}`);
+  };
+  const start = () => { document.body.classList.add("presenting"); fit(); document.documentElement.requestFullscreen?.().catch(() => {}); };
+  const stop = () => { document.body.classList.remove("presenting"); fit(); if (document.fullscreenElement) document.exitFullscreen(); };
   document.getElementById("present").addEventListener("click", start);
   addEventListener("resize", fit);
   addEventListener("keydown", e => {
-    if (e.target.closest("input, select, textarea, button")) return; // typing in the timeline never moves slides
-    const on = document.body.classList.contains("presenting");
-    if (!on && (e.key === "p" || e.key === "P")) return start();
-    if (!on) return;
+    if (e.target.closest("input, select, textarea")) return; // typing in the timeline never moves slides
+    if (e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+    if (!presenting() && (e.key === "p" || e.key === "P")) return start();
     if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
     else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
-    else if (e.key === "Escape") stop();
+    else if (e.key === "Home") { e.preventDefault(); show(0); }
+    else if (e.key === "End") { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === "Escape" && presenting()) stop();
   });
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("presenting")) stop(); });
-  document.addEventListener("click", e => { if (document.body.classList.contains("presenting") && !e.target.closest("button, input, select, table, a")) show(cur + 1); });
-</script>
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && presenting()) stop(); });
+  stage.addEventListener("click", e => { if (presenting() && !e.target.closest("button, input, select, table, a")) show(cur + 1); });
+  show(cur); fit();</script>
 </body>
 </html>
