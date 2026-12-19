@@ -168,10 +168,10 @@
 
 <div class="bar">
   <h1>AgentVue 2026 Review · full deck (HTML demo, design D + Poppins)</h1>
-  <p>Review: scroll. Present: button or press P · arrows to move · Esc to leave.</p>
+  <p>Review: scroll. Present: button or press P · arrow keys (← → ↑ ↓) to move · Esc to leave.</p>
   <button class="btn" id="present" type="button">Present</button>
 </div>
-<div class="hint">← → to move · Esc to leave</div>
+<div class="hint">← → ↑ ↓ to move · Esc to leave</div>
 
 <main class="deck" id="deck">
 
@@ -872,8 +872,8 @@
     const on = document.body.classList.contains("presenting");
     if (!on && (e.key === "p" || e.key === "P")) return start();
     if (!on) return;
-    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
-    else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
     else if (e.key === "Escape") stop();
   });
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("presenting")) stop(); });
